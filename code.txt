@@ -1,0 +1,65 @@
+// ==UserScript==
+// @name        Faster sort offers By cheapest
+// @namespace   Violentmonkey Scripts
+// @icon        https://static.cardmarket.com/img/526dbb9ae52c5e62404fe903e9769807/static/misc/apple-touch-icon-precomposed.png
+// @version     1.0.0
+//
+// @match       https://www.cardmarket.com/*/Users/*
+// @grant       none
+// @license     GNU GPLv3
+//
+// @author      ChaosNyx2
+// @description Fast button to sorts offers of a seller by cheapest, opens "singles" if no category is currently selected
+// ==/UserScript==
+
+(function() {
+  window.addEventListener("load", () => {
+    addButton("+Cheapest");
+  });
+
+  function addButton(text, onclick, cssObj) {
+    cssObj = cssObj || {
+      position: "fixed",
+      top: "13%",
+      right: "15%",
+      "z-index": 6,
+      fontWeight: "600",
+      fontSize: "14px",
+      backgroundColor: "#00cccc",
+      color: "white",
+      border: "none",
+      padding: "10px 20px"
+    };
+    let button = document.createElement("button"),
+      btnStyle = button.style;
+    document.body.appendChild(button);
+    button.innerHTML = text;
+    // Settin function for button when it is clicked.
+    button.onclick = selectReadFn;
+    Object.keys(cssObj).forEach(key => (btnStyle[key] = cssObj[key]));
+    return button;
+  }
+
+  function selectReadFn() {
+    // Just to show button is pressed
+    avascript:var url=location.href;
+    /* var d= /.+?(?=Singles)/;
+    url=url.replace(d,d+"Singles?idWantslist=XXXXXXXX");
+    location.href=url;void 0; */
+    if(url.includes("Offers")){
+     if(url.includes("?")){
+       if(url.includes("Wants")){
+        var d= url.substr(0, url.lastIndexOf("\\") + 1);
+       	url = d+"?sortBy=price_asc";
+       }else{
+      	url = url+"&sortBy=price_asc";
+       }
+     } else{
+     url = url+"?sortBy=price_asc";
+     }
+    } else{
+  	url = url+"/Offers/Singles?sortBy=price_asc";
+    }
+    location.href=url;void 0;
+  }
+})();
